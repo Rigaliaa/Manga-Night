@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soirée manga</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Soirée manga">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;700&display=swap">
+<style>
+/* planche de manga : cases à bords épais, trame de points, une couleur */
+:root{--a:#1f4fd8;--b:#0f7a45;--sand:#e2dccb;--paper:#fff;--ink:#111;--accent:#d9162f;--on:#fff;--mute:#555;--dot:#0000001c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--a:#8fb0ff;--b:#5fd39a;--sand:#47454f;--paper:#141416;--ink:#f3f1ea;--accent:#ff5468;--on:#111;--mute:#bbb8b0;--dot:#ffffff14;color-scheme:dark}}
+:root[data-theme="dark"]{--a:#8fb0ff;--b:#5fd39a;--sand:#47454f;--paper:#141416;--ink:#f3f1ea;--accent:#ff5468;--on:#111;--mute:#bbb8b0;--dot:#ffffff14;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(var(--dot) 1.2px,transparent 1.6px) 0 0/9px 9px var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,.big,.card b{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1.1}
+h1{font-size:30px;margin:0}.logo{font-size:52px;color:var(--accent)}
+p{margin:0}.mute{color:var(--mute);font-size:13px}.big{font-size:38px;overflow-wrap:anywhere}
+header{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+button,select,input[type=text]{font:700 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);padding:11px 12px;border-radius:0}
+button{cursor:pointer;box-shadow:3px 3px 0 var(--ink);min-width:0;overflow-wrap:anywhere}
+button:active{transform:translate(3px,3px);box-shadow:none}button:disabled{opacity:.35;cursor:default}
+button.primary,button.on{background:var(--accent);color:var(--on)}
+button.small{font-size:13px;padding:6px 10px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.panel{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:18px;display:flex;flex-direction:column;gap:12px}
+.center{text-align:center;align-items:stretch}
+.row{display:grid;gap:12px;grid-template-columns:11fr 9fr}.row+.row{grid-template-columns:9fr 11fr}
+.card{min-height:150px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:12px;font-weight:400;font-size:13px}
+.card b{font-size:24px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{display:flex;gap:8px;align-items:center;border:2px solid var(--ink);background:var(--paper);padding:9px;font-size:13px;font-weight:700;min-width:0}
+.chip:has(input:checked){background:var(--ink);color:var(--paper)}
+.chip input{accent-color:var(--accent);flex:none}
+.line{display:flex;gap:8px}.line input{flex:1;min-width:0}
+.warn{color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.grid button{font-size:11.5px;line-height:1.15;padding:4px 2px;min-height:64px;border-width:2px;box-shadow:2px 2px 0 var(--ink);hyphens:auto;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.grid button:disabled{opacity:1;cursor:default}
+.grid small{font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+.grid .sel{outline:4px solid var(--accent);outline-offset:1px}
+.good,.grid .good{background:var(--accent);color:var(--on)}
+.grid .neutral{background:var(--sand)}
+.grid .trap{background:var(--ink);color:var(--paper)}
+.grid .pa{background:var(--a);color:var(--on)}.grid .pb{background:var(--b);color:var(--on)}
+.pa-t{color:var(--a);font-weight:700}.pb-t{color:var(--b);font-weight:700}
+.hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const DB=[
+["One Piece","Luffy,Zoro,Nami,Sanji,Usopp,Chopper,Robin,Franky,Brook,Jinbe,Ace,Sabo,Shanks,Law,Boa Hancock,Mihawk,Baggy,Barbe Blanche,Kaido,Barbe Noire,Doflamingo,Crocodile,Big Mom,Marco,Eustass Kid,Yamato,Vivi,Garp,Akainu,Aokiji,Kizaru,Fujitora,Smoker,Tashigi,Koby,Enel,Rob Lucci,Kaku,Arlong,Gecko Moria,Perona,Ivankov,Rayleigh,Gol D. Roger,Dragon,Katakuri,King,Queen,Carrot,Oden,Kinemon,Vegapunk","Ace/Sabo,Zoro/Mihawk,Nami/Robin,Kaido/Barbe Blanche,Law/Doflamingo,Shanks/Baggy"],
+["Naruto","Naruto,Sasuke,Sakura,Kakashi,Itachi,Gaara,Hinata Hyuga,Jiraiya,Tsunade,Orochimaru,Madara,Obito,Minato,Pain,Shikamaru,Rock Lee,Neji,Ino,Choji,Kiba,Shino,Tenten,Gaï,Asuma,Kurenai,Iruka,Yamato,Saï,Temari,Kankuro,Kisame,Deidara,Sasori,Hidan,Kakuzu,Konan,Anko,Zabuza,Haku,Kabuto,Hashirama,Tobirama,Hiruzen,Killer Bee,Kushina,Danzo,Karin,Suigetsu,Jugo,Konohamaru","Naruto/Minato,Sasuke/Itachi,Jiraiya/Orochimaru,Madara/Obito,Rock Lee/Neji,Sakura/Tsunade"],
+["Dragon Ball","Son Goku,Végéta,Son Gohan,Piccolo,Trunks,Krilin,Freezer,Cell,Boo,Broly,Beerus,Bulma,C-18,Son Goten,Tortue Géniale,Yamcha,Ten Shin Han,Chaozu,C-17,C-16,Chichi,Videl,Pan,Mister Satan,Whis,Jiren,Hit,Black Goku,Zamasu,Raditz,Nappa,Ginyu,Dabra,Babidi,Kaio Shin,Maître Kaio,Dendé,Yajirobé,Bardock,Gogeta,Vegetto,Gotenks,Toppo,Kafla,Caulifla,Cabba,Zarbon,Dodoria,Docteur Gero,Maître Karin","Son Goku/Végéta,Freezer/Cell,Trunks/Son Goten,Krilin/Yamcha,Broly/Boo"],
+["Demon Slayer","Tanjiro,Nezuko,Zenitsu,Inosuke,Giyu,Shinobu,Rengoku,Tengen Uzui,Mitsuri,Muichiro,Muzan,Akaza,Doma,Kokushibo,Sanemi,Genya,Obanai,Gyomei,Kanao,Aoi,Urokodaki,Sabito,Makomo,Yushiro,Tamayo,Kagaya Ubuyashiki,Daki,Gyutaro,Gyokko,Hantengu,Nakime,Rui,Enmu,Kaigaku,Susamaru,Yahaba,Kanae,Jigoro,Yoriichi,Haganezuka,Murata,Kyogai,Hinatsuru,Makio,Suma,Senjuro,Shinjuro,Kotetsu,Amane,Tanjuro","Tanjiro/Zenitsu,Giyu/Rengoku,Shinobu/Mitsuri,Akaza/Doma,Muzan/Kokushibo"],
+["Jujutsu Kaisen","Yuji Itadori,Megumi Fushiguro,Nobara,Satoru Gojo,Sukuna,Yuta Okkotsu,Maki Zenin,Toge Inumaki,Panda,Nanami,Geto,Toji,Todo,Mahito,Choso,Jogo,Hanami,Dagon,Mechamaru,Miwa,Momo Nishimiya,Mai Zenin,Noritoshi Kamo,Utahime,Mei Mei,Shoko,Ijichi,Yaga,Gakuganji,Yuki Tsukumo,Kenjaku,Uraume,Naoya Zenin,Naobito Zenin,Higuruma,Hakari,Kirara,Kashimo,Takaba,Hana Kurusu,Reggie Star,Takako Uro,Ryu Ishigori,Yorozu,Junpei,Rika,Takuma Ino,Kusakabe,Haruta Shigemo,Eso,Kechizu,Tsumiki,Haibara,Miguel,Larue,Nanako,Mimiko,Mahoraga","Yuji Itadori/Yuta Okkotsu,Gojo/Geto,Sukuna/Mahito,Maki Zenin/Nobara,Toji/Nanami"],
+["L'Attaque des Titans","Eren,Mikasa,Armin,Livaï,Erwin,Hansi,Reiner,Annie,Bertholt,Sasha,Jean,Historia,Sieg,Connie,Ymir,Gabi,Falco,Pieck,Porco,Marcel,Grisha,Carla,Kenny,Rod Reiss,Frieda,Hannes,Pixis,Keith Shadis,Marco Bott,Petra,Oluo,Eld,Gunther,Mike Zacharias,Moblit,Nanaba,Floch,Yelena,Onyankopon,Niccolo,Nile Dok,Zackly,Willy Tybur,Magath,Udo,Zofia,Colt,Kruger,Dina,Kiyomi","Eren/Reiner,Livaï/Mikasa,Erwin/Hansi,Annie/Historia,Armin/Jean"],
+["My Hero Academia","Deku,Bakugo,Todoroki,All Might,Uraraka,Endeavor,Aizawa,Shigaraki,Dabi,Himiko Toga,All For One,Hawks,Kirishima,Iida,Tsuyu,Momo Yaoyorozu,Kaminari,Jiro,Tokoyami,Mina Ashido,Sero,Mineta,Ojiro,Koda,Sato,Shoji,Aoyama,Hagakure,Shinso,Monoma,Itsuka Kendo,Tetsutetsu,Mirio,Nejire,Tamaki,Mei Hatsume,Present Mic,Midnight,Cementoss,Best Jeanist,Mirko,Gran Torino,Sir Nighteye,Eri,Overhaul,Stain,Twice,Mr. Compress,Spinner,Kurogiri,Muscular,Lady Nagant","Deku/Bakugo,All Might/Endeavor,Shigaraki/Dabi,Uraraka/Himiko Toga,Kirishima/Iida"],
+["Hunter x Hunter","Gon,Killua,Kurapika,Leorio,Hisoka,Chrollo,Meruem,Netero,Illumi,Biscuit,Neferpitou,Ging,Kaito,Shaiapouf,Menthuthuyoupi,Komugi,Alluka,Kalluto,Milluki,Silva,Zeno,Feitan,Machi,Nobunaga,Uvogin,Phinks,Shalnark,Shizuku,Franklin,Pakunoda,Bonolenov,Kortopi,Knuckle,Shoot,Morel,Knov,Palm,Ikalgo,Wing,Zushi,Menchi,Hanzo,Tonpa,Genthru,Razor,Neon,Melody,Pariston,Cheadle,Meleoron","Gon/Killua,Hisoka/Illumi,Kurapika/Leorio,Meruem/Neferpitou,Netero/Ging"],
+["Death Note","Light Yagami,L,Ryuk,Misa Amane,Near,Mello,Rem,Soichiro Yagami,Teru Mikami,Watari,Matsuda,Aizawa,Mogi,Ide,Ukita,Raye Penber,Naomi Misora,Higuchi,Kiyomi Takada,Sayu Yagami,Sachiko Yagami,Matt,Sidoh,Gelus,Roger Ruvie,Halle Lidner,Rester,Gevanni,Demegawa,Wedy,Aiber","L/Near,Near/Mello,Ryuk/Rem,Light Yagami/Teru Mikami"],
+["Bleach","Ichigo,Rukia,Orihime,Uryu Ishida,Chad,Byakuya,Toshiro,Kenpachi,Aizen,Renji,Urahara,Yoruichi,Grimmjow,Ulquiorra,Yamamoto,Kyoraku,Ukitake,Soifon,Gin Ichimaru,Tosen,Unohana,Komamura,Mayuri,Rangiku,Momo Hinamori,Ikkaku,Yumichika,Izuru Kira,Shuhei Hisagi,Yachiru,Nanao,Nemu,Isshin,Masaki,Karin,Yuzu,Kon,Shinji Hirako,Hiyori,Nelliel,Starrk,Barragan,Halibel,Nnoitra,Szayelaporro,Yhwach,Haschwalth,Bazz-B,Tatsuki,Keigo","Ichigo/Renji,Rukia/Orihime,Grimmjow/Ulquiorra,Byakuya/Toshiro,Urahara/Aizen"],
+["One Punch Man","Saitama,Genos,Tatsumaki,Fubuki,Garou,King,Bang,Mumen Rider,Boros,Sonic,Atomic Samurai,Child Emperor,Metal Knight,Zombieman,Drive Knight,Pig God,Darkshine,Watchdog Man,Flashy Flash,Tanktop Master,Metal Bat,Puri-Puri Prisoner,Blast,Amai Mask,Dr. Genus,Deep Sea King,Mosquito Girl,Orochi,Psykos,Gouketsu,Bomb,Suiryu,Snek,Lightning Max,Stinger,Phoenix Man,Vaccine Man,Melzalgald,Geryuganshoop,Carnage Kabuto","Tatsumaki/Fubuki,Garou/Sonic,Saitama/King,Genos/Mumen Rider"],
+["Fullmetal Alchemist","Edward Elric,Alphonse Elric,Roy Mustang,Riza Hawkeye,Winry,Scar,Envy,Greed,King Bradley,Armstrong,Hohenheim,Lust,Gluttony,Sloth,Pride,Père,Maes Hughes,Jean Havoc,Izumi Curtis,Ling Yao,Lan Fan,May Chang,Shou Tucker,Nina,Olivier Armstrong,Kimblee,Marcoh,Pinako,Yoki,Sheska,Maria Ross,Denny Brosh,Breda,Fuery,Falman,Rose,Fu,Buccaneer,Miles","Edward Elric/Alphonse Elric,Envy/Greed,Roy Mustang/Armstrong,Riza Hawkeye/Winry"],
+["Fairy Tail","Natsu,Lucy,Happy,Grey,Erza,Wendy,Gajeel,Mirajane,Luxus,Jellal,Zeref,Makarov,Jubia,Carla,Panther Lily,Levy,Elfman,Lisanna,Kanna,Loki,Fried,Bixlow,Evergreen,Gildarts,Mavis,Rogue,Sting,Yukino,Lyon,Aquarius,Virgo,Ultear,Meredy,Kagura,Minerva,Cobra,Acnologia,Irene,August,Brandish,Kinana,Porlyusica","Natsu/Gajeel,Lucy/Wendy,Erza/Mirajane,Jellal/Zeref,Grey/Luxus"],
+["JoJo's Bizarre Adventure","Jonathan Joestar,Joseph Joestar,Jotaro Kujo,Josuke Higashikata,Giorno Giovanna,Jolyne Cujoh,Dio Brando,Kakyoin,Polnareff,Yoshikage Kira,Bucciarati,Speedwagon,Will Zeppeli,Caesar Zeppeli,Lisa Lisa,Kars,Esidisi,Wamuu,Avdol,Iggy,Vanilla Ice,Hol Horse,Okuyasu,Koichi,Rohan Kishibe,Yukako,Mista,Narancia,Abbacchio,Fugo,Trish,Diavolo,Ermes,Foo Fighters,Weather Report,Anasui,Pucci,Johnny Joestar,Gyro Zeppeli,Funny Valentine,Diego Brando,Erina,Stroheim,Tonio,Hayato","Jonathan Joestar/Joseph Joestar,Jotaro Kujo/Josuke Higashikata,Dio Brando/Yoshikage Kira,Kakyoin/Polnareff"],
+["Tokyo Ghoul","Ken Kaneki,Touka,Rize,Hide,Tsukiyama,Juzo Suzuya,Arima,Uta,Ayato,Eto,Amon,Yoshimura,Nishiki,Hinami,Yomo,Koma,Irimi,Akira Mado,Kureo Mado,Hoji,Shinohara,Naki,Tatara,Noro,Takizawa,Itori,Mutsuki,Urie,Shirazu,Saiko,Furuta,Matsuri Washu,Banjo,Yamori,Nico,Marude","Touka/Ayato,Rize/Eto,Arima/Amon,Tsukiyama/Uta"],
+["Tokyo Revengers","Takemichi,Mikey,Draken,Baji,Chifuyu,Mitsuya,Kazutora,Hinata Tachibana,Kisaki,Hanma,Naoto,Emma Sano,Shinichiro,Hakkai,Yuzuha,Taiju,Pah-chin,Peh-yan,Smiley,Angry,Muto,Sanzu,Izana,Kakucho,Inui,Koko,Akkun,Yamagishi,Takuya,Makoto,South,Senju,Wakasa,Benkei,Ran Haitani,Rindo Haitani,Shion,Mochizuki","Mikey/Draken,Baji/Chifuyu,Kisaki/Hanma,Mitsuya/Kazutora"],
+["Chainsaw Man","Denji,Power,Makima,Aki Hayakawa,Pochita,Kobeni,Himeno,Reze,Kishibe,Démon Ange,Asa Mitaka,Beam,Galgali,Quanxi,Démon Renard,Sawatari,Katana Man,Arai,Yoshida,Yoru,Nayuta,Fami,Princi,Cosmo,Démon des Ténèbres,Démon Flingue,Démon Chauve-souris,Démon Sangsue,Démon de l'Éternité,Démon du Futur,Démon Zombie,Barem Bridge,Miri Sugo,Santa Claus","Makima/Reze,Power/Kobeni,Aki Hayakawa/Kishibe,Denji/Pochita"],
+["Black Clover","Asta,Yuno,Noelle,Yami,Julius,Luck,Magna,Vanessa,Charmy,Mereoleona,Nozel,Finral,Gauche,Grey,Gordon,Zora,Henry,Secre,Nacht,Fuegoleon,Leopold,Charlotte,William Vangeance,Rill,Jack,Dorothy,Kaiser,Mimosa,Klaus,Langris,Solid,Nebra,Licht,Patri,Fana,Vetto,Mars,Ladros,Dante,Vanica,Zenon,Liebe,Lolopechka","Asta/Yuno,Luck/Magna,Yami/Julius,Noelle/Charmy"],
+["Haikyu!!","Shoyo Hinata,Kageyama,Tsukishima,Nishinoya,Oikawa,Daichi,Sugawara,Asahi,Tanaka,Kuroo,Kenma,Bokuto,Ushijima,Yamaguchi,Ennoshita,Kiyoko,Yachi,Ukai,Takeda,Iwaizumi,Akaashi,Lev,Yaku,Yamamoto,Aone,Futakuchi,Tendo,Shirabu,Goshiki,Atsumu Miya,Osamu Miya,Kita,Suna,Sakusa,Komori,Hoshiumi,Kyotani,Kindaichi,Kunimi,Narita,Kinoshita,Konoha,Inuoka","Kageyama/Oikawa,Kuroo/Bokuto,Tanaka/Nishinoya,Daichi/Sugawara"],
+["Kuroko's Basket","Kuroko,Kagami,Kise,Midorima,Aomine,Murasakibara,Akashi,Momoi,Kiyoshi,Hyuga,Riko,Izuki,Mitobe,Koganei,Tsuchida,Furihata,Takao,Kasamatsu,Wakamatsu,Sakurai,Imayoshi,Susa,Himuro,Nebuya,Mibuchi,Hayama,Mayuzumi,Haizaki,Hanamiya,Alex,Nash Gold Jr,Jason Silver,Otsubo,Miyaji,Moriyama,Kobori,Hayakawa,Ogiwara,Fukui,Okamura,Liu","Kagami/Aomine,Midorima/Akashi,Momoi/Riko,Kiyoshi/Murasakibara"],
+["Blue Lock","Isagi,Bachira,Chigiri,Kunigami,Nagi,Reo,Barou,Rin Itoshi,Sae Itoshi,Ego,Shidou,Gagamaru,Raichi,Igarashi,Kuon,Iemon,Naruhaya,Aryu,Tokimitsu,Karasu,Otoya,Yukimiya,Hiori,Kurona,Zantetsu,Niko,Aiku,Anri,Kaiser,Ness,Noel Noa,Lorenzo,Charles Chevalier,Loki,Chris Prince,Snuffy,Nanase,Kiyora","Rin Itoshi/Sae Itoshi,Nagi/Reo,Isagi/Bachira,Barou/Shidou"],
+["Seven Deadly Sins","Meliodas,Elizabeth,Ban,King,Diane,Gowther,Merlin,Escanor,Hawk,Zeldris,Arthur,Gilthunder,Howzer,Griamore,Jericho,Slader,Dreyfus,Hendrickson,Helbram,Guila,Elaine,Estarossa,Gelda,Derieri,Monspeet,Galand,Melascula,Drole,Gloxinia,Fraudrin,Grayroad,Ludociel,Sariel,Tarmiel,Margaret,Veronica,Chandler,Cusack,Matrona","Meliodas/Zeldris,Ban/King,Diane/Elizabeth,Gowther/Merlin"],
+["Assassination Classroom","Koro-sensei,Nagisa,Karma,Kaede Kayano,Karasuma,Irina,Itona,Ritsu,Sugino,Okuda,Kanzaki,Isogai,Maehara,Chiba,Hayami,Nakamura,Okano,Kataoka,Terasaka,Yoshida,Muramatsu,Hazama,Fuwa,Yada,Kurahashi,Hara,Sugaya,Takebayashi,Okajima,Mimura,Kimura,Gakushu Asano,Gakuho Asano,Takaoka,Lovro","Nagisa/Karma,Karasuma/Koro-sensei,Kaede Kayano/Irina,Itona/Ritsu"],
+["The Promised Neverland","Emma,Norman,Ray,Isabella,Phil,Don,Gilda,Mujika,Sonju,Krone,Conny,Nat,Anna,Thoma,Lani,Yugo,Lucas,Oliver,Violet,Zack,Gillian,Paula,Nigel,Sandy,Adam,Vincent,Barbara,Cislo,Hayato,Zazie,Peter Ratri,James Ratri,Leuvis,Bayon,Geelan,Legravalima","Norman/Ray,Isabella/Krone,Don/Gilda,Mujika/Sonju"],
+["Dr. Stone","Senku,Chrome,Kohaku,Gen Asagiri,Taiju,Yuzuriha,Tsukasa,Suika,Ryusui,Kinro,Ginro,Ruri,Kaseki,Ukyo,Hyoga,Homura,Yo,Magma,François,Nikki,Minami,Mantle,Soyuz,Kokuyo,Byakuya Ishigami,Lillian Weinberg,Xeno,Stanley Snyder,Ibara,Amaryllis,Mozu,Mirai,Jasper,Carlos,Luna","Senku/Chrome,Taiju/Tsukasa,Kohaku/Yuzuriha,Gen Asagiri/Ryusui"],
+["Spy x Family","Loid,Yor,Anya,Bond,Damian,Becky,Franky,Yuri Briar,Fiona,Sylvia,Henderson,Emile,Ewen,Martha,Donovan Desmond,Melinda Desmond,Demetrius Desmond,Camilla,Dominic,Millie,Sharon,Bill Watkins,Keith Kepler,Daybreak","Loid/Yuri Briar,Yor/Fiona,Anya/Becky,Damian/Henderson"],
+["Mob Psycho 100","Mob,Reigen,Ritsu,Ekubo,Teruki,Tsubomi,Sho Suzuki,Toichiro Suzuki,Serizawa,Tome Kurata,Musashi Goda,Ichi Mezato,Shinji Kamuro,Minori Asagiri,Shimazaki,Minegishi,Shibata,Hatori,Sakurai,Koyama,Mogami,Takenaka,Onigawara,Matsuo","Mob/Teruki,Reigen/Serizawa,Ritsu/Sho Suzuki"],
+["Frieren","Frieren,Fern,Stark,Himmel,Heiter,Eisen,Sein,Übel,Aura,Serie,Flamme,Kanne,Lawine,Land,Denken,Richter,Laufen,Wirbel,Ehre,Methode,Genau,Sense,Falsch,Lügner,Linie,Draht,Qual,Macht,Solitär,Kraft,Lernen","Himmel/Stark,Heiter/Sein,Serie/Flamme,Fern/Übel"],
+["Dandadan","Momo,Okarun,Turbo Mémé,Aira,Jiji,Seiko,Acro-Sara,Kinta,Vamola,Evil Eye,Rin Sawaki,Unji Zuma,Comte de Saint-Germain,Dover Demon,Monstre de Flatwoods,Taro","Momo/Aira,Okarun/Jiji,Seiko/Turbo Mémé,Kinta/Vamola"],
+["Solo Leveling","Sung Jinwoo,Cha Hae-in,Igris,Beru,Go Gunhee,Yoo Jinho,Choi Jong-in,Baek Yoonho,Thomas Andre,Sung Jinah,Woo Jinchul,Lee Joohee,Hwang Dongsoo,Hwang Dongsuk,Min Byunggu,Ma Dongwook,Kang Taeshik,Tusk,Iron,Tank,Greed,Bellion,Park Heejin,Song Chiyul,Liu Zhigang,Christopher Reed,Goto Ryuji,Antares,Ashborn,Norma Selner,Kim Chul,Adam White,Sung Il-hwan,Park Kyunghye","Igris/Beru,Choi Jong-in/Baek Yoonho,Go Gunhee/Thomas Andre,Cha Hae-in/Sung Jinah"]];
+/* L'Indice : techniques, objets, lieux et groupes */
+const EXTRA={
+"One Piece": "Gomu Gomu no Mi,Gear 5,Haki des Rois,Santoryu,Thousand Sunny,Chapeau de paille,Log Pose,Grand Line,Marine,Fruit du démon,Wano,Marineford,Impel Down",
+"Naruto": "Rasengan,Chidori,Sharingan,Byakugan,Rinnegan,Multi-clonage,Akatsuki,Kyubi,Konoha,Ramen Ichiraku,Kunai,Amaterasu,Susanoo,Mode Ermite",
+"Dragon Ball": "Kamehameha,Final Flash,Genki Dama,Super Saiyan,Ultra Instinct,Fusion,Boules de cristal,Shenron,Namek,Nuage magique,Senzu,Capsule Corp,Scouter",
+"Demon Slayer": "Souffle de l'Eau,Souffle du Soleil,Lame Nichirin,Piliers,Douze Lunes,Glycine,Corbeau Kasugai,Train de l'Infini,Quartier des plaisirs",
+"Jujutsu Kaisen": "Extension du territoire,Éclair noir,Sort inversé,Doigt de Sukuna,Exorcistes,Fléaux,Shikigami,Shibuya,Énergie occulte,Six Yeux",
+"L'Attaque des Titans": "Titan Colossal,Titan Cuirassé,Titan Assaillant,Mur Maria,Bataillon d'exploration,Shiganshina,La cave,Grand Terrassement,Mahr,Écharpe",
+"My Hero Academia": "One For All,Alter,Lycée Yuei,Nomu,Ligue des Vilains,Detroit Smash,Symbole de la Paix,Costume de héros",
+"Hunter x Hunter": "Nen,Licence Hunter,Jajanken,Brigade Fantôme,Famille Zoldik,Greed Island,Tour Céleste,Fourmis-Chimères,Bungee Gum,York Shin",
+"Death Note": "Cahier de la mort,Pomme,Shinigami,Yeux du Shinigami,Kira,Crise cardiaque,Paquet de chips,Menottes,Sucreries,SPK",
+"Bleach": "Bankai,Zanpakuto,Zangetsu,Getsuga Tensho,Soul Society,Hueco Mundo,Hollow,Gotei 13,Quincy,Espada,Senbonzakura",
+"One Punch Man": "Coup sérieux,Association des héros,Classe S,Association des monstres,Soldes au supermarché,Cape blanche,Météorite,Entraînement",
+"Fullmetal Alchemist": "Alchimie,Pierre philosophale,Cercle de transmutation,Automail,Homonculus,Montre d'argent,Porte de la Vérité,Amestris,Ishval",
+"Fairy Tail": "Guilde,Chasseur de dragons,Clés célestes,Fiore,Magnolia,Tableau des quêtes,Esprits célestes,Conseil de la Magie,Fairy Law",
+"JoJo's Bizarre Adventure": "Stand,Star Platinum,The World,Hamon,Masque de pierre,Flèche,Gold Experience,Morio,Steel Ball Run,Rouleau compresseur",
+"Tokyo Ghoul": "Kagune,Quinque,CCG,Kakugan,Café Antique,Masque,Arbre Aogiri,Cellules RC,Mille-pattes",
+"Tokyo Revengers": "Toman,Voyage dans le temps,Moto,Valhalla,Halloween sanglant,Tenjiku,Black Dragons,Taiyaki",
+"Chainsaw Man": "Tronçonneuse,Devil Hunter,Contrat,Sécurité publique,Cordon de démarrage,Hybride,Démon de la Mort,Cigarette",
+"Black Clover": "Grimoire,Anti-magie,Trèfle à cinq feuilles,Taureaux noirs,Aube dorée,Royaume de Clover,Empereur-Mage,Épée démoniaque",
+"Haikyu!!": "Karasuno,Nekoma,Shiratorizawa,Passeur,Libéro,Attaque rapide,Service smashé,Filet,Petit Géant,Roi du terrain",
+"Kuroko's Basket": "Génération des Miracles,Passe fantôme,La Zone,Seirin,Winter Cup,Œil de l'Empereur,Tir à trois points,Dunk,Rakuzan",
+"Blue Lock": "Prison Blue Lock,Tir direct,Métavision,Dribble,Monstre intérieur,U-20,Attaquant,Coupe du monde",
+"Seven Deadly Sins": "Trésor sacré,Boar Hat,Liones,Dix Commandements,Chevaliers sacrés,Lostvayne,Rhitta,Chastiefol,Clan des démons",
+"Assassination Classroom": "Classe 3-E,Mach 20,Tentacules,Lune détruite,Kunugigaoka,Couteau en caoutchouc,Examen,Assassinat",
+"The Promised Neverland": "Grace Field,Orphelinat,Numéro tatoué,Évasion,William Minerva,Stylo,Émetteur,Goldy Pond,La Promesse",
+"Dr. Stone": "Pétrification,Royaume de la Science,Poudre à canon,Téléphone portable,Antibiotique,Méduse,Fusée,Acide nitrique",
+"Spy x Family": "Opération Strix,WISE,Télépathie,Académie Eden,Étoile Stella,Cacahuètes,Princesse Ibara,Twilight,Ostania",
+"Mob Psycho 100": "Explosion à 100 %,Télékinésie,Sel purificateur,Exorcisme,Claw,Club de musculation,Club de télépathie,Brocoli",
+"Frieren": "Zoltraak,Examen des mages,Mimic,Elfe,Aureole,Balance de l'obéissance,Épée du héros,Statue du héros",
+"Dandadan": "Yokai,Extraterrestres,Tunnel hanté,Boules en or,Serpoïens,Maneki-neko,Possession,Malédiction",
+"Solo Leveling": "Système,Donjon,Armée des ombres,Relève-toi,Rang S,Île de Jeju,Quête journalière,Monarque"
+};
+const RULES=["Se bat avec une épée ou un sabre","A les cheveux blancs ou argentés","A les cheveux blonds","A les cheveux noirs","A les cheveux roses ou rouges","Porte souvent des lunettes","Porte quelque chose sur la tête","A une cicatrice visible","Est un personnage féminin","Est un professeur, un maître ou un mentor","A un frère ou une sœur dans l'histoire","Peut se transformer","Sait voler","A été ennemi avant de devenir allié","Est un méchant, au moins au début","N'est pas humain","Est un adulte","A un animal ou une créature pour compagnon","Utilise le feu","Utilise la foudre ou l'électricité","Mange énormément","Est connu pour son intelligence","Porte souvent un uniforme","A un tatouage ou une marque sur le corps","Se bat surtout à mains nues","A un air détaché ou paresseux","Le nom commence par une voyelle","Le nom contient la lettre K","Vient d'une série de sport","A un pouvoir lié aux yeux","Fait partie d'un groupe qui porte un nom","Porte une cape ou un long manteau","Porte parfois un masque","Vient d'une famille riche ou célèbre","Sourit presque tout le temps","Est un père ou une mère","A les cheveux longs","A un caractère très colérique"];
+const THEMES=["Le plus fort","Le plus stylé","Ton préféré","Le plus intelligent","Le meilleur ami","Le meilleur pour survivre à une apocalypse","Le plus drôle","Le plus charismatique","L'ennemi le plus effrayant","Le meilleur maître"];
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let picked=new Set(store.get("sm-series",DB.map(s=>s[0])));
+picked=new Set(DB.map(s=>s[0]).filter(n=>picked.has(n)));
+let players=store.get("sm-players",["Joueur 1","Joueur 2","Joueur 3","Joueur 4"]);
+let G=null;
+const h=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))e[k]=v;e.append(...kids.flat().filter(x=>x||x===0));return e};
+const btn=(label,onclick,className="")=>h("button",{type:"button",onclick,className},label);
+const sure=(label,ask,fn,cls="")=>{let t=0;const b=btn(label,()=>{if(t){clearTimeout(t);return fn()}b.textContent=ask;t=setTimeout(()=>{t=0;b.textContent=label},3000)},cls);return b};
+const p=(text,className="")=>h("p",{className},text);
+const panel=(...k)=>h("div",{className:"panel center"},...k);
+const rand=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const nameOf=i=>(players[i]||"").trim()||"Joueur "+(i+1);
+const ids=()=>players.map((_,i)=>i);
+const inPlay=()=>DB.filter(s=>picked.has(s[0]));
+const chars=()=>inPlay().flatMap(s=>s[1].split(",").map(n=>({n,s:s[0]})));
+const show=(...nodes)=>{document.getElementById("app").replaceChildren(...nodes.flat().filter(Boolean));scrollTo(0,0)};
+const head=(title,live)=>h("header",null,live?sure("← Accueil","Touche encore pour quitter",home,"small"):btn("← Accueil",home,"small"),h("h1",null,title));
+
+function home(){
+  G=null;
+  const card=(title,sub,fn)=>h("button",{type:"button",className:"card",onclick:fn},h("b",null,title),h("span",null,sub));
+  show(h("h1",{className:"logo"},"Soirée manga"),p("Un seul téléphone, cinq jeux."),
+    h("div",{className:"row"},card("L'Intrus","Façon undercover. 3 à 10 joueurs.",intrusSetup),card("Enchères","Monte la meilleure équipe.",auctionSetup)),
+    h("div",{className:"row"},card("Devine la règle","Chacun sa règle secrète.",ruleSetup),card("Classement à l'aveugle","Chaque place est définitive.",rankSetup)),
+    card("L'Indice","À 3 : un maître donne un mot, deux joueurs se disputent 20 cartes.",clueSetup),
+    btn("Séries choisies : "+picked.size+" sur "+DB.length,()=>seriesScreen(home)),
+    btn("Joueurs : "+players.length,()=>playersScreen(home)));
+}
+function seriesScreen(back){
+  const save=()=>store.set("sm-series",[...picked]);
+  const count=p(picked.size+" série(s) cochée(s)","mute");
+  show(h("h1",null,"Séries"),count,
+    h("div",{className:"btns"},btn("Tout cocher",()=>{picked=new Set(DB.map(s=>s[0]));save();seriesScreen(back)}),btn("Tout décocher",()=>{picked.clear();save();seriesScreen(back)})),
+    h("div",{className:"two"},DB.map(([n])=>{const c=h("input",{type:"checkbox",checked:picked.has(n)});c.onchange=()=>{c.checked?picked.add(n):picked.delete(n);save();count.textContent=picked.size+" série(s) cochée(s)"};return h("label",{className:"chip"},c,n)})),
+    btn("Terminé",back,"primary"));
+}
+function playersScreen(back){
+  const save=()=>store.set("sm-players",players);
+  show(h("h1",null,"Joueurs"),
+    players.map((n,i)=>{const f=h("input",{type:"text",value:n,maxLength:16,ariaLabel:"Nom du joueur "+(i+1)});f.oninput=()=>{players[i]=f.value;save()};f.onfocus=()=>f.select();
+      const x=btn("✕",()=>{players.splice(i,1);save();playersScreen(back)});x.disabled=players.length<=1;x.ariaLabel="Retirer";return h("div",{className:"line"},f,x)}),
+    players.length<10?btn("+ Ajouter un joueur",()=>{players.push("Joueur "+(players.length+1));save();playersScreen(back)}):null,
+    btn("Terminé",back,"primary"));
+}
+function choice(label,values,current,set){
+  const row=h("div",{className:"btns"});
+  values.forEach(v=>{const b=btn(String(v),()=>{set(v);[...row.children].forEach(c=>c.className=c===b?"on":"")},v===current?"on":"");row.append(b)});
+  return h("div",null,p(label,"mute"),row);
+}
+function setup(title,min,intro,extra,start,again){
+  const problem=!picked.size?"Coche au moins une série.":players.length<min?"Il faut au moins "+min+" joueurs.":"";
+  const go=btn("Jouer",start,"primary");go.disabled=!!problem;
+  show(head(title),panel(p(intro)),extra,
+    h("div",{className:"btns"},btn("Séries ("+picked.size+")",()=>seriesScreen(again)),btn("Joueurs ("+players.length+")",()=>playersScreen(again))),
+    problem?p(problem,"warn"):null,go);
+}
+function secret(title,who,label,content,next){
+  show(head(title,true),panel(p("Passe le téléphone à"),p(who,"big"),btn(label,()=>show(head(title,true),panel(content(),btn("Cacher et continuer",next,"primary"))),"primary")));
+}
+
+/* L'Intrus */
+function intrusSetup(){
+  let bad=1;
+  setup("L'Intrus",3,"Tout le monde reçoit le même personnage, sauf l'intrus, qui en a un proche. Donnez chacun un indice, puis votez.",
+    players.length>=6?choice("Nombre d'intrus",[1,2],1,v=>bad=v):null,()=>intrusStart(bad),intrusSetup);
+}
+function intrusStart(bad){
+  const pair=rand(inPlay().flatMap(s=>s[2].split(",").map(x=>({w:x.split("/"),s:s[0]}))));
+  const [a,b]=shuffle(pair.w);
+  G={a,b,s:pair.s,bad:new Set(shuffle(ids()).slice(0,bad)),alive:new Set(ids()),starter:rand(ids())};
+  intrusReveal(0);
+}
+const card=i=>[p(G.bad.has(i)?G.b:G.a,"big"),p(G.s),p("Ne dis pas le nom à voix haute.","mute")];
+function intrusReveal(i){
+  if(i>=players.length)return intrusClues();
+  secret("L'Intrus",nameOf(i),"Voir mon personnage",()=>card(i),()=>intrusReveal(i+1));
+}
+function intrusClues(message){
+  const alive=[...G.alive];
+  if(!G.alive.has(G.starter))G.starter=rand(alive);
+  show(head("L'Intrus",true),message?panel(p(message)):null,
+    p("Chacun donne un indice à voix haute. "+nameOf(G.starter)+" commence."),
+    p("Votez, puis touchez la personne éliminée :","mute"),
+    alive.map(i=>sure(nameOf(i),"Éliminer "+nameOf(i)+" ? Touche encore",()=>eliminate(i))),
+    btn("Revoir un personnage",intrusPeek,"small"));
+}
+function intrusPeek(){
+  show(head("L'Intrus",true),p("Qui veut revoir son personnage ?"),
+    [...G.alive].map(i=>btn(nameOf(i),()=>secret("L'Intrus",nameOf(i),"Voir mon personnage",()=>card(i),()=>intrusClues()))),
+    btn("Retour",()=>intrusClues(),"small"));
+}
+function eliminate(i){
+  G.alive.delete(i);
+  const left=[...G.alive], bads=left.filter(j=>G.bad.has(j)).length;
+  if(!bads)return intrusEnd("Les civils gagnent !");
+  if(left.length-bads<=1)return intrusEnd(G.bad.size>1?"Les intrus gagnent !":"L'intrus gagne !");
+  intrusClues(nameOf(i)+(G.bad.has(i)?" était un intrus.":" n'était pas un intrus."));
+}
+function intrusEnd(result){
+  const bad=G.bad.size;
+  show(head("L'Intrus"),panel(p(result,"big"),p("Personnage commun : "+G.a),p("Personnage intrus : "+G.b),p("Intrus : "+[...G.bad].map(nameOf).join(", "))),
+    btn("Rejouer",()=>intrusStart(bad),"primary"));
+}
+
+/* Enchères */
+function auctionSetup(){
+  let size=3;
+  setup("Enchères",2,"Chacun a 100 pièces. Annoncez vos offres à voix haute, réglez le prix, puis touchez le gagnant. À la fin, votez pour la meilleure équipe.",
+    choice("Personnages par équipe",[3,4,5],3,v=>size=v),()=>{
+      const team=Math.min(size,Math.floor(chars().length/players.length));
+      if(team<1)return show(head("Enchères"),p("Pas assez de personnages : coche plus de séries.","warn"),btn("Choisir les séries",()=>seriesScreen(auctionSetup),"primary"));
+      const note=team<size?chars().length+" personnages disponibles : les équipes passent à "+team+". Coche plus de séries pour des équipes de "+size+".":"";
+      G={size:team,note,pool:shuffle(chars()),price:1,coins:players.map(()=>100),teams:players.map(()=>[]),history:[]};lot();
+    },auctionSetup);
+}
+const snapshot=()=>G.history.push(JSON.stringify([G.pool,G.coins,G.teams]));
+function undo(){[G.pool,G.coins,G.teams]=JSON.parse(G.history.pop());G.price=1;lot()}
+const maxBid=i=>G.teams[i].length>=G.size?0:G.coins[i]-(G.size-G.teams[i].length-1);
+function lot(){
+  if(G.teams.every(t=>t.length>=G.size))return auctionEnd();
+  const c=G.pool[0], price=p("","big"), most=Math.max(...ids().map(maxBid));
+  const winners=ids().map(i=>btn(nameOf(i)+" · "+G.coins[i]+" p. · "+G.teams[i].length+"/"+G.size,()=>{
+    snapshot();G.coins[i]-=G.price;G.teams[i].push(c);G.pool.shift();G.price=1;lot()}));
+  const update=()=>{price.textContent=G.price+(G.price>1?" pièces":" pièce");winners.forEach((b,i)=>b.disabled=G.price>maxBid(i))};
+  const step=d=>btn((d>0?"+":"−")+Math.abs(d),()=>{G.price=Math.min(most,Math.max(1,G.price+d));update()});
+  show(head("Enchères",true),G.note?p(G.note,"warn"):null,panel(p(c.n,"big"),p(c.s,"mute")),
+    panel(price,h("div",{className:"btns"},step(-1),step(1),step(5),step(10))),
+    p("Adjugé à :","mute"),winners,
+    btn("Personne n'en veut",()=>{snapshot();G.pool.push(G.pool.shift());G.price=1;lot()},"small"),
+    G.history.length?btn("Annuler l'action précédente",undo,"small"):null);
+  update();
+}
+function auctionEnd(){
+  show(head("Enchères",true),p("Débattez, votez, puis touchez l'équipe gagnante."),
+    ids().map(i=>panel(p(nameOf(i),"big"),G.teams[i].map(c=>p(c.n+" ("+c.s+")")),
+      sure("Cette équipe gagne","Confirmer",()=>show(head("Enchères"),panel(p("Victoire de","mute"),p(nameOf(i),"big"),G.teams[i].map(c=>p(c.n))),btn("Rejouer",auctionSetup,"primary"))))),
+    btn("Annuler la dernière vente",undo,"small"));
+}
+
+/* Devine la règle : chacun tire sa règle, puis on cherche celles des autres */
+function ruleSetup(){
+  setup("Devine la règle",2,"Chacun tire en secret sa propre règle. À ton tour, propose un personnage à un adversaire : il répond oui ou non selon sa règle. Trouve les règles des autres et garde la tienne cachée.",
+    null,()=>ruleStart(players.map(()=>0),0),ruleSetup);
+}
+function ruleStart(score,first){
+  G={score,first,turn:first,used:[],rules:[],found:players.map(()=>false)};
+  ruleDraw(0);
+}
+function newRule(i){
+  let left=RULES.filter(r=>!G.used.includes(r));
+  if(!left.length)left=RULES.filter(r=>!G.rules.includes(r));
+  G.rules[i]=rand(left);G.used.push(G.rules[i]);
+}
+function ruleDraw(i){
+  if(i>=players.length)return ruleReady();
+  newRule(i);
+  secret("Devine la règle",nameOf(i),"Tirer ma règle secrète",()=>{
+    const text=p(G.rules[i],"big");
+    return [p("Règle "+(i+1)+" sur "+players.length,"mute"),text,p("Retiens-la et ne la dis à personne.","mute"),
+      btn("Tirer une autre règle",()=>{newRule(i);text.textContent=G.rules[i]},"small")];
+  },()=>ruleDraw(i+1));
+}
+function ruleReady(){
+  show(head("Devine la règle",true),panel(p("Tout le monde a sa règle !","big"),p(nameOf(G.turn)+" commence.")),
+    btn("Commencer la partie",ruleTurn,"primary"));
+}
+function rulePeek(i,back){
+  secret("Devine la règle",nameOf(i),"Revoir ma règle",()=>[p(G.rules[i],"big")],back);
+}
+function rulePeekList(){
+  show(head("Devine la règle",true),p("Qui veut revoir sa règle ?"),
+    ids().map(i=>btn(nameOf(i),()=>rulePeek(i,ruleTurn))),btn("Retour",ruleTurn,"small"));
+}
+function ruleTurn(){
+  const me=G.turn;
+  show(head("Devine la règle",true),panel(p("Au tour de","mute"),p(nameOf(me),"big")),
+    p("Qui veux-tu tester ?","mute"),
+    ids().filter(i=>i!==me&&!G.found[i]).map(i=>btn(nameOf(i),()=>ruleTest(i))),
+    panel(ids().map(i=>p(nameOf(i)+" : "+G.score[i]+" pt"+(G.score[i]>1?"s":"")+(G.found[i]?" · règle trouvée":"")))),
+    btn("Revoir ma règle",rulePeekList,"small"),
+    sure("Arrêter et révéler les règles","Révéler ? Touche encore",()=>ruleEnd(),"small"));
+}
+function ruleTest(target){
+  const me=G.turn, test=p("","big"), from=p("","mute");
+  show(head("Devine la règle",true),
+    panel(p(nameOf(me)+" teste "+nameOf(target),"big"),p("Propose un personnage à voix haute. "+nameOf(target)+" répond oui ou non, puis tu peux tenter de deviner sa règle.")),
+    panel(p("Pas d'idée de personnage ?","mute"),test,from,btn("Un personnage au hasard",()=>{const c=rand(chars());test.textContent=c.n;from.textContent=c.s})),
+    sure("Règle trouvée !","Confirmer ? Touche encore",()=>ruleFound(target),"primary"),
+    btn("Pas trouvée, joueur suivant",ruleNext),
+    btn(nameOf(target)+" revoit sa règle",()=>rulePeek(target,()=>ruleTest(target)),"small"),
+    btn("Changer d'adversaire",ruleTurn,"small"));
+}
+function ruleNext(){G.turn=(G.turn+1)%players.length;ruleTurn()}
+function ruleFound(target){
+  const me=G.turn;
+  G.found[target]=true;G.score[me]++;
+  const hidden=ids().filter(i=>!G.found[i]);
+  let bonus="";
+  if(hidden.length===1){G.score[hidden[0]]++;bonus=nameOf(hidden[0])+" a gardé sa règle secrète : 1 point bonus."}
+  show(head("Devine la règle",true),panel(p(nameOf(me)+" a trouvé la règle de "+nameOf(target)),p(G.rules[target],"big"),bonus?p(bonus):null),
+    hidden.length>1?btn("Joueur suivant",ruleNext,"primary"):btn("Voir les résultats",()=>ruleEnd(),"primary"));
+}
+function ruleEnd(){
+  const best=Math.max(...G.score), winners=ids().filter(i=>G.score[i]===best).map(nameOf);
+  show(head("Devine la règle",true),
+    panel(p(best?(winners.length>1?"Égalité !":"Victoire !"):"Personne n'a marqué","big"),best?p(winners.join(", ")):null),
+    panel(ids().sort((x,y)=>G.score[y]-G.score[x]).map(i=>p(nameOf(i)+" ("+G.score[i]+" pt"+(G.score[i]>1?"s":"")+") : "+G.rules[i]))),
+    btn("Manche suivante",()=>ruleStart(G.score,(G.first+1)%players.length),"primary"));
+}
+
+/* Classement à l'aveugle */
+function rankSetup(){
+  let size=10, theme="Au hasard";
+  const sel=h("select",{ariaLabel:"Thème"},["Au hasard",...THEMES].map(t=>h("option",{value:t},t)));sel.onchange=()=>theme=sel.value;
+  setup("Classement à l'aveugle",1,"Les personnages arrivent un par un. Placez chacun sans connaître les suivants : la place choisie est définitive.",
+    [choice("Taille du classement",[5,10],10,v=>size=v),sel],()=>rankStart(size,theme),rankSetup);
+}
+function rankStart(size,theme){
+  const pool=shuffle(chars()).slice(0,size);
+  G={size,asked:theme,theme:theme==="Au hasard"?rand(THEMES):theme,pool,slots:pool.map(()=>null),i:0};rankStep();
+}
+function rankStep(){
+  if(G.i>=G.pool.length){const {size,asked}=G;
+    return show(head("Classement à l'aveugle"),p(G.theme,"big"),panel(G.slots.map((c,k)=>p((k+1)+". "+c.n+" ("+c.s+")"))),btn("Rejouer",()=>rankStart(size,asked),"primary"))}
+  const c=G.pool[G.i];
+  show(head("Classement à l'aveugle",true),p("Thème : "+G.theme),panel(p(c.n,"big"),p(c.s,"mute"),p((G.i+1)+" sur "+G.pool.length,"mute")),
+    G.slots.map((x,k)=>{const b=btn((k+1)+". "+(x?x.n:"Placer ici"),()=>{G.slots[k]=c;G.i++;rankStep()});b.disabled=!!x;return b}));
+}
+/* L'Indice : un maître, deux chercheurs, 20 cartes de séries mélangées */
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const key=t=>norm(t).replace(/[^a-z0-9]/g,"");
+function clueSetup(){
+  const trio=new Set(ids().slice(0,3));
+  const problem=picked.size<5?"Coche au moins 5 séries ("+picked.size+" pour l'instant).":players.length<3?"Il faut 3 joueurs.":"";
+  const go=btn("Jouer",()=>clueStart([...trio].sort((a,b)=>a-b),players.map(()=>0),0),"primary");
+  const note=p("","warn");
+  const update=()=>{go.disabled=!!problem||trio.size!==3;note.textContent=problem||(trio.size!==3?"Choisis exactement 3 joueurs.":"")};
+  const chips=players.length>3?h("div",null,p("Les 3 joueurs de cette partie","mute"),h("div",{className:"two"},ids().map(i=>{
+    const c=h("input",{type:"checkbox",checked:trio.has(i)});c.onchange=()=>{c.checked?trio.add(i):trio.delete(i);update()};
+    return h("label",{className:"chip"},c,nameOf(i))}))):null;
+  show(head("L'Indice"),
+    panel(p("Le maître du jeu voit la map et donne un mot et un nombre. Un joueur cherche les cartes ; s'il se trompe, l'autre reprend le même indice."),
+      p("20 cartes : 11 à trouver, 8 neutres, 1 piège (−1 point). 3 manches, chacun est maître une fois.","mute"),
+      p("Indice interdit : un mot écrit sur une carte ou le nom d'une série.","mute")),
+    chips,
+    h("div",{className:"btns"},btn("Séries ("+picked.size+")",()=>seriesScreen(clueSetup)),btn("Joueurs ("+players.length+")",()=>playersScreen(clueSetup))),
+    note,go);
+  update();
+}
+function deal(){
+  const order=shuffle(inPlay());
+  const pools=order.map(s=>[shuffle(s[1].split(",").slice(0,12)),shuffle(EXTRA[s[0]].split(","))]);
+  const taken=order.map(()=>0), used=new Set(), cards=[];
+  for(let i=0;cards.length<20&&i<600;i++){
+    const k=i%order.length, kind=(k+taken[k])%2;
+    const list=pools[k][kind].length?pools[k][kind]:pools[k][1-kind];
+    const w=list.pop();
+    if(!w||used.has(key(w)))continue;
+    used.add(key(w));taken[k]++;cards.push({w,s:order[k][0]});
+  }
+  const roles=shuffle([..."gggggggggggnnnnnnnnt"]);
+  return shuffle(cards).map((c,i)=>({...c,role:roles[i],by:null}));
+}
+function clueStart(trio,total,round){
+  const master=trio[round%3];
+  G={trio,total,round,master,seekers:trio.filter(i=>i!==master),prio:0,cards:deal(),score:players.map(()=>0)};
+  cluePass();
+}
+const cardsLeft=()=>G.cards.filter(c=>c.role==="g"&&c.by===null).length;
+function grid(onTap){
+  const box=h("div",{className:"grid",lang:"fr"});
+  G.cards.forEach((c,k)=>box.append(btn(c.w,onTap?()=>onTap(k):null)));
+  return box;
+}
+function paint(box,map){
+  [...box.children].forEach((b,k)=>{
+    const c=G.cards[k];let cls="",tag="";
+    if(c.by!==null){
+      if(c.role==="g"){cls=c.by===G.seekers[0]?"pa":"pb";tag=nameOf(c.by)}
+      else{cls=c.role==="n"?"neutral":"trap";tag=c.role==="n"?"neutre":"piège"}
+    }else if(map){cls={g:"good",n:"neutral",t:"trap"}[c.role];tag={g:"à trouver",n:"neutre",t:"piège"}[c.role]}
+    b.className=cls;b.replaceChildren(...[c.w,tag?h("small",null,tag):null].filter(Boolean));
+  });
+}
+const scoreLine=of=>h("p",null,G.seekers.map((i,k)=>h("span",{className:k?"pb-t":"pa-t"},(k?"   ·   ":"")+nameOf(i)+" : "+of[i])));
+function cluePass(){
+  show(head("L'Indice",true),panel(p("Manche "+(G.round+1)+" sur 3","mute"),p("Passe le téléphone au maître du jeu"),p(nameOf(G.master),"big"),p("Les autres ne regardent pas l'écran.","mute"),btn("Préparer mon indice",clueMaster,"primary")),
+    panel(scoreLine(G.score),p(cardsLeft()+" carte(s) à trouver","mute")));
+}
+function holdButton(label,see){
+  const hold=btn(label,null,"hold");
+  hold.onpointerdown=e=>{try{hold.setPointerCapture(e.pointerId)}catch{}see(true)};
+  hold.onpointerup=hold.onpointercancel=hold.onlostpointercapture=hold.onblur=hold.onkeyup=()=>see(false);
+  hold.onkeydown=e=>{if(e.key===" "||e.key==="Enter")see(true)};
+  hold.oncontextmenu=e=>e.preventDefault();
+  return hold;
+}
+function clueMaster(){
+  let n=1;
+  const box=grid();paint(box,false);
+  const hold=holdButton("Maintenir pour voir la map",on=>paint(box,on));
+  const input=h("input",{type:"text",id:"clue",maxLength:24,placeholder:"Ton indice (un mot)",ariaLabel:"Indice"});
+  const error=p("","warn");
+  const give=()=>{
+    const word=input.value.trim();
+    if(/\s/.test(word))return error.textContent="Un seul mot.";
+    const banned=new Set(DB.map(s=>key(s[0])));
+    G.cards.forEach(c=>{banned.add(key(c.w));norm(c.w).split(/[^a-z0-9]+/).forEach(x=>{if(x.length>2)banned.add(x)})});
+    if(word&&banned.has(key(word)))return error.textContent="Interdit : ce mot est sur une carte ou c'est un nom de série.";
+    clueGuess(word,n);
+  };
+  show(head("L'Indice",true),p(nameOf(G.master)+", cache bien l'écran."),box,hold,
+    h("div",{className:"line"},input),p("Tu peux aussi le dire à voix haute.","mute"),
+    choice("Nombre de cartes visées",[1,2,3,4,5].filter(v=>v<=cardsLeft()),1,v=>n=v),
+    error,btn("Donner l'indice",give,"primary"));
+}
+function clueGuess(word,n){
+  const first=G.seekers[G.prio%2], second=G.seekers[1-G.prio%2];
+  let who=first, found=0, sel=null, over=false;
+  const turn=p("","big"), count=p("","mute"), msg=p("Touche une carte deux fois pour la choisir.","warn"), scores=h("div");
+  const box=grid(tap);
+  const pass=btn("",()=>{sel=null;miss("Main passée.");update()});
+  const done=btn("",()=>{if(!cardsLeft())return clueEnd();G.prio++;cluePass()},"primary");
+  function miss(text){
+    if(who===first){who=second;msg.textContent=text+" À "+nameOf(second)+" de jouer."}
+    else{over=true;msg.textContent=text}
+  }
+  function update(){
+    paint(box,false);
+    [...box.children].forEach((b,k)=>{b.disabled=over||G.cards[k].by!==null;if(k===sel)b.classList.add("sel")});
+    turn.textContent=over?"Indice terminé":"À "+nameOf(who);
+    count.textContent=over?cardsLeft()+" carte(s) à trouver sur la table":"Jusqu'à "+Math.min(n-found,cardsLeft())+" carte(s) pour cet indice";
+    pass.hidden=over;pass.textContent=who===first?"Je passe la main à "+nameOf(second):"Je m'arrête";
+    done.hidden=!over;done.textContent=cardsLeft()?"Indice suivant":"Voir le résultat";
+    scores.replaceChildren(scoreLine(G.score));
+  }
+  const peek=holdButton("Maître : maintenir pour voir la map",on=>on?paint(box,true):update());
+  function tap(k){
+    const c=G.cards[k];
+    if(over||c.by!==null)return;
+    if(sel!==k){sel=k;msg.textContent="Touche encore « "+c.w+" » pour confirmer.";return update()}
+    sel=null;c.by=who;
+    if(c.role==="g"){G.score[who]++;found++;msg.textContent="Bonne carte ! +1 pour "+nameOf(who)+".";if(found>=n||!cardsLeft())over=true}
+    else if(c.role==="n")miss("Carte neutre.");
+    else{G.score[who]--;miss("Piège ! −1 pour "+nameOf(c.by)+".")}
+    update();
+  }
+  show(head("L'Indice",true),panel(p((word||"Indice à voix haute")+" · "+n,"big")),turn,count,msg,box,peek,p("Maître : cache l'écran avant d'appuyer.","mute"),scores,pass,done);
+  update();
+}
+function clueEnd(){
+  G.seekers.forEach(i=>G.total[i]+=G.score[i]);
+  const [a,b]=G.seekers, box=grid();paint(box,true);[...box.children].forEach(x=>x.disabled=true);
+  const manche=G.score[a]===G.score[b]?"Égalité sur cette manche":nameOf(G.score[a]>G.score[b]?a:b)+" gagne la manche";
+  const final=G.round===2, best=Math.max(...G.trio.map(i=>G.total[i])), winners=G.trio.filter(i=>G.total[i]===best).map(nameOf);
+  const {trio,total,round}=G;
+  show(head("L'Indice",!final),panel(p(manche,"big"),scoreLine(G.score)),
+    panel(final?p(winners.length>1?"Égalité : "+winners.join(", "):"Victoire de "+winners[0]+" !","big"):p("Total","mute"),
+      trio.map(i=>p(nameOf(i)+" : "+total[i]))),
+    final?btn("Rejouer",()=>clueStart(trio,players.map(()=>0),0),"primary"):btn("Manche suivante : "+nameOf(trio[round+1])+" est maître",()=>clueStart(trio,total,round+1),"primary"),
+    p("La map de la manche","mute"),box);
+}
+
+home();
+</script>
+</body>
+</html>
